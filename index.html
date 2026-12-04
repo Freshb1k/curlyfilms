@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CurlyFilms — Онлайн-медиапортал</title>
+  <style>
+    :root {
+      --header-bg: #131b5e;
+      --footer-bg: #111852;
+      --bg-dark: #101626;
+      --accent-yellow: #ffd600;
+      --text-white: #ffffff;
+      --text-muted: #b8c2d8;
+      --card-bg: #1c253b;
+      --modal-bg: #161e31;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background:
+        linear-gradient(rgba(13, 17, 26, 0.5), rgba(13, 17, 26, 0.6)), 
+        url('https://avatars.mds.yandex.net/i?id=40cb75ad577afcb8074e358504e5c5dc140bd94b-5268266-images-thumbs&n=13') center / cover no-repeat fixed;
+      color: var(--text-white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    /* --- ШАПКА САЙТА --- */
+    header {
+      background-color: var(--header-bg);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .menu-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: #d9dee8;
+      border: 2px solid #0b0f33;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .menu-btn:hover {
+      background-color: #ffffff;
+      transform: scale(1.05);
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 22px;
+      height: 3px;
+      background-color: #1a1f36;
+      border-radius: 2px;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 68px;
+      left: 24px;
+      background-color: var(--modal-bg);
+      border: 2px solid var(--header-bg);
+      border-radius: 12px;
+      width: 230px;
+      padding: 8px 0;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      display: none;
+      flex-direction: column;
+      z-index: 200;
+    }
+
+    .dropdown-menu.active {
+      display: flex;
+    }
+
+    .dropdown-menu button {
+      background: none;
+      border: none;
+      color: var(--text-white);
+      text-align: left;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dropdown-menu button:hover,
+    .dropdown-menu button.active-cat {
+      background-color: var(--header-bg);
+      color: var(--accent-yellow);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-white);
+      cursor: pointer;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      background-color: #1e40af;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-family: 'Arial Black', Impact, sans-serif;
+    }
+
+    .search-container {
+      flex: 1;
+      max-width: 480px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon-wrap {
+      position: absolute;
+      left: 0;
+      width: 52px;
+      height: 44px;
+      background-color: #d9dee8;
+      border: 2px solid #0b0f33;
+      border-right: none;
+      border-radius: 22px 0 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 18px 0 62px;
+      border-radius: 22px;
+      border: 2px solid #0b0f33;
+      background-color: #9ba3b0;
+      color: #0b0f33;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: background-color 0.2s;
+    }
+
+    .search-input::placeholder {
+      color: #1f2937;
+    }
+
+    .search-input:focus {
+      background-color: #e5e7eb;
+    }
+
+    .profile-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-badge {
+      font-size: 13px;
+      color: var(--accent-yellow);
+      font-weight: 600;
+      display: none;
+    }
+
+    .profile-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: #d9dee8;
+      border: 2px solid #0b0f33;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .profile-btn:hover {
+      background-color: #ffffff;
+      transform: scale(1.05);
+    }
+    /* --- ОСНОВНОЙ КОНТЕНТ --- */
+    main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 24px 48px;
+    }
+
+    .hero-text {
+      font-size: clamp(20px, 2.8vw, 32px);
+      font-weight: 800;
+      line-height: 1.35;
+      max-width: 1050px;
+      margin-bottom: 56px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .stars {
+      color: var(--accent-yellow);
+      font-size: 28px;
+      letter-spacing: 6px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 18px;
+    }
+
+    .movie-card {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+      position: relative;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .poster-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 4px;
+      overflow: hidden;
+      background-color: var(--card-bg);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .poster-title-overlay {
+      font-weight: 800;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      z-index: 1;
+    }
+
+    .fav-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(19, 27, 94, 0.85);
+      color: var(--accent-yellow);
+      border: 1px solid var(--accent-yellow);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      z-index: 2;
+    }
+
+    .movie-caption {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-white);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px;
+      font-size: 18px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+    }
+
+    /* --- ПОДВАЛ САЙТА --- */
+    footer {
+      background-color: var(--footer-bg);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: auto;
+    }
+
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      gap: 120px;
+      margin-left: 10%;
+    }
+
+    .social-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-white);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      transition: opacity 0.2s;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .social-link:hover {
+      opacity: 0.8;
+    }
+
+    .social-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: #2589d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .social-circle.vk {
+      background-color: #1976d2;
+      border: 2px solid #64b5f6;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .age-badge {
+      background-color: #c4c9d4;
+      color: #0b0f33;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .copyright {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+    /* --- МОДАЛЬНЫЕ ОКНА --- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--modal-bg);
+      border: 2px solid #2b3a8c;
+      border-radius: 16px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-box.auth-box {
+      max-width: 420px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: #283350;
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: #e11d48;
+    }
+
+    .movie-detail {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 24px;
+    }
+
+    .detail-poster-box {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      font-weight: 900;
+      font-size: 18px;
+      text-transform: uppercase;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .detail-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .detail-orig {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .meta-tag {
+      background: #253152;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .meta-tag.rating {
+      background: var(--accent-yellow);
+      color: #0b0f33;
+    }
+
+    .detail-list {
+      list-style: none;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .detail-list strong {
+      color: var(--text-muted);
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-yellow);
+      color: #0b0f33;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: filter 0.2s, opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: #253366;
+      color: #ffffff;
+      border: 1px solid #4c63b6;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background-color: #324485;
+    }
+
+    /* --- ВКЛАДКИ И ФОРМА АВТОРИЗАЦИИ --- */
+    .auth-tabs {
+      display: flex;
+      background: #0f1524;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 18px;
+      border: 1px solid #2b3a8c;
+    }
+
+    .auth-tab {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .auth-tab.active {
+      background: var(--header-bg);
+      color: var(--accent-yellow);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #394875;
+      background: #0f1524;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent-yellow);
+    }
+
+    .auth-error {
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid #f43f5e;
+      color: #fda4af;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .auth-error.visible {
+      display: block;
+    }
+
+    /* --- АДАПТИВНОСТЬ --- */
+    @media (max-width: 1100px) {
+      .movies-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .footer-socials {
+        gap: 32px;
+        margin-left: 0;
+      }
+    }
+
+    @media (max-width: 720px) {
+      header {
+        flex-wrap: wrap;
+        padding: 12px 16px;
+      }
+      .search-container {
+        order: 3;
+        max-width: 100%;
+        width: 100%;
+      }
+      .logo-text {
+        font-size: 19px;
+      }
+      .movies-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+      .movie-detail {
+        grid-template-columns: 1fr;
+      }
+      .detail-poster-box {
+        max-width: 180px;
+        margin: 0 auto;
+      }
+      footer {
+        flex-direction: column;
+        text-align: center;
+      }
+      .footer-socials {
+        justify-content: center;
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .logo-text {
+        font-size: 16px;
+      }
+      .movies-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <button type="button" class="menu-btn" id="menuToggle" aria-label="Открыть меню категорий" title="Выборное меню">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="dropdown-menu" id="categoryMenu">
+        <button type="button" data-category="films">Фильмы</button>
+        <button type="button" data-category="series">Сериалы</button>
+        <button type="button" data-category="new">Новинки</button>
+      </nav>
+
+      <div class="logo" id="logoHome">
+        <div class="logo-icon">
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="#070b19">
+            <path d="M22 14c-4 0-7 3-7 7 0 1 .2 2 .6 2.8C13.5 25 12 27.3 12 30c0 3.2 2 5.9 4.8 6.8.5 3.8 2.8 7.2 6.2 9.2V54h18v-8.5c3.5-2.5 5.5-6.6 5.5-11.5 0-3.2-1-6.1-2.7-8.5.8-1.1 1.2-2.4 1.2-3.8 0-3.9-3.1-7-7-7-1.1 0-2.1.3-3 .7C33.8 12.8 31.1 11 28 11c-2.5 0-4.7 1.2-6 3z"/>
+          </svg>
+        </div>
+        <span class="logo-text">CURLYFILMS</span>
+      </div>
+    </div>
+
+    <div class="search-container">
+      <div class="search-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a1f36" stroke-width="2.5" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.5" y2="16.5"></line>
+        </svg>
+      </div>
+      <input type="text" id="searchInput" class="search-input" placeholder="Поиск...">
+    </div>
+
+    <div class="profile-wrap">
+      <span class="user-badge" id="userBadge"></span>
+      <button type="button" class="profile-btn" id="profileBtn" aria-label="Учётная запись" title="Учётная запись">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1f36" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="hero-text" id="heroText">
+      Здесь можно найти фильм на любой вкус, узнать о нем что-то новое или просто отложить в ящик скорого просмотра...
+    </h1>
+
+    <section>
+      <div class="section-header">
+        <h2 class="section-title" id="sectionTitle">Рекомендуемые фильмы</h2>
+        <div class="stars" id="ratingStars" aria-label="Рейтинг 5 звёзд">★★★★★</div>
+      </div>
+
+      <div class="movies-grid" id="moviesGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-socials">
+      <button type="button" class="social-link" id="tgBotBtn">
+        <span class="social-circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff">
+            <path d="M21.5 3.5L2.5 10.8c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 11.3-7.1c.5-.3 1-.1.6.2l-9.2 8.3-.3 5c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3.2-15.2c.3-1.3-.5-1.9-1.5-1.6z"/>
+          </svg>
+        </span>
+        <span>Телеграмм-бот</span>
+      </button>
+
+      <button type="button" class="social-link" id="vkDevBtn">
+        <span class="social-circle vk">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+            <path d="M13.16 18.99c-6.08 0-9.55-4.17-9.69-11.1h3.05c.1 5.09 2.34 7.24 4.12 7.69V7.89h2.87v4.39c1.76-.19 3.61-2.19 4.23-4.39h2.87c-.48 2.71-2.49 4.71-3.92 5.54 1.43.67 3.72 2.42 4.59 5.56h-3.16c-.68-2.11-2.37-3.74-4.61-3.97v3.97h-.35z"/>
+          </svg>
+        </span>
+        <span>ВК разработчика</span>
+      </button>
+    </div>
+
+    <div class="footer-right">
+      <span class="age-badge">12+</span>
+      <span class="copyright">ООО "КёрлиФилмс", 2026</span>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="movieModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeMovieModal" aria-label="Закрыть">&times;</button>
+      <div class="movie-detail" id="movieDetailContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box auth-box">
+      <button type="button" class="modal-close" id="closeAuthModal" aria-label="Закрыть">&times;</button>
+      <div id="authContent"></div>
+    </div>
+  </div>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDMaRP-1rS8kftc8sY70n7gaGIqYcvuiCg",
+      authDomain: "curlyfilms-ad27c.firebaseapp.com",
+      projectId: "curlyfilms-ad27c",
+      storageBucket: "curlyfilms-ad27c.firebasestorage.app",
+      messagingSenderId: "249060752890",
+      appId: "1:249060752890:web:fc06480f43d5f65e75b843"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+
+    const catalogData = [
+      {
+        id: 1,
+        title: "Иллюзия обмана",
+        originalTitle: "Now You See Me",
+        year: 2013,
+        category: "films",
+        isNew: false,
+        genres: ["триллер", "криминал", "детектив"],
+        rating: 7.7,
+        ageRating: "12+",
+        actors: ["Джесси Айзенберг", "Марк Руффало", "Вуди Харрельсон", "Айла Фишер"],
+        directors: ["Луи Летерье"],
+        duration: "115 мин.",
+        gradient: "linear-gradient(135deg, #334155 0%, #0f172a 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/c/c7/Now_You_See_Me_Poster.jpg",
+        sourceName: "Кинопоиск",
+        watchUrl: "https://ya.ru/video/preview/14955783841906493286"
+      },
+      {
+        id: 2,
+        title: "Начало",
+        originalTitle: "Inception",
+        year: 2010,
+        category: "films",
+        isNew: false,
+        genres: ["фантастика", "боевик", "триллер"],
+        rating: 8.7,
+        ageRating: "12+",
+        actors: ["Леонардо ДиКаприо", "Джозеф Гордон-Левитт", "Эллиот Пейдж", "Том Харди"],
+        directors: ["Кристофер Нолан"],
+        duration: "148 мин.",
+        gradient: "linear-gradient(135deg, #0369a1 0%, #1e293b 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/2/2e/Inception_%282010%29_theatrical_poster.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru/video-221995703_456241913"
+      },
+      {
+        id: 3,
+        title: "Васаби",
+        originalTitle: "Wasabi",
+        year: 2001,
+        category: "films",
+        isNew: false,
+        genres: ["боевик", "драма", "комедия"],
+        rating: 7.5,
+        ageRating: "16+",
+        actors: ["Жан Рено", "Рёко Хиросуэ", "Мишель Мюллер"],
+        directors: ["Жерар Кравчик"],
+        duration: "94 мин.",
+        gradient: "linear-gradient(135deg, #991b1b 0%, #1f2937 100%)",
+        bgImage: "https://images-s.kinorium.com/movie/cover/226155/h280_37666883.jpg",
+        sourceName: "Mail.ru",
+        watchUrl: "https://yandex.ru/video/preview/14965015067144544741"
+      },
+      {
+        id: 4,
+        title: "В погоне за счастьем",
+        originalTitle: "The Pursuit of Happyness",
+        year: 2013,
+        category: "films",
+        isNew: false,
+        genres: ["драма", "биография"],
+        rating: 8.3,
+        ageRating: "12+",
+        actors: ["Уилл Смит", "Джейден Смит", "Тандиве Ньютон"],
+        directors: ["Габриэле Муччино"],
+        duration: "117 мин.",
+        gradient: "linear-gradient(135deg, #1e3a8a 0%, #111827 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/8/81/Poster-pursuithappyness.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru/video-219966194_456241121"
+      },
+      {
+        id: 5,
+        title: "Человек-паук: Новый день",
+        originalTitle: "Spider-Man: Brand New Day",
+        year: 2026,
+        category: "films",
+        isNew: true,
+        genres: ["фантастика", "боевик", "приключения"],
+        rating: 8.4,
+        ageRating: "12+",
+        actors: ["Том Холланд", "Зендея", "Джейкоб Баталон"],
+        directors: ["Дестин Дэниел Креттон"],
+        duration: "142 мин.",
+        gradient: "linear-gradient(135deg, #b91c1c 0%, #1d4ed8 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/0/00/Spider-Man_No_Way_Home_poster.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru/video-213377389_456247790"
+      },
+      {
+        id: 6,
+        title: "Шерлок Холмс",
+        originalTitle: "Sherlock Holmes",
+        year: 2009,
+        category: "films",
+        isNew: false,
+        genres: ["боевик", "триллер", "детектив", "приключения"],
+        rating: 8.1,
+        ageRating: "12+",
+        actors: ["Роберт Дауни мл.", "Джуд Лоу", "Рэйчел Макадамс", "Марк Стронг"],
+        directors: ["Гай Ричи"],
+        duration: "128 мин.",
+        gradient: "linear-gradient(135deg, #065f46 0%, #111827 100%)",
+        bgImage: "https://avatars.mds.yandex.net/i?id=24cd0658a803447ff01847c2f90740eb_l-9182252-images-thumbs&n=13",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru/video-231444667_456239400"
+      },
+      {
+        id: 7,
+        title: "Побег из Шоушенка",
+        originalTitle: "The Shawshank Redemption",
+        year: 1994,
+        category: "films",
+        isNew: false,
+        genres: ["драма"],
+        rating: 9.1,
+        ageRating: "16+",
+        actors: ["Тим Роббинс", "Морган Фриман", "Боб Гантон", "Уильям Сэдлер"],
+        directors: ["Фрэнк Дарабонт"],
+        duration: "142 мин.",
+        gradient: "linear-gradient(135deg, #1e293b 0%, #090d16 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/8/81/ShawshankRedemptionMoviePoster.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru/video-230342538_456239442"
+      },
+      {
+        id: 8,
+        title: "Бойцовский клуб",
+        originalTitle: "Fight Club",
+        year: 1999,
+        category: "films",
+        isNew: false,
+        genres: ["триллер", "драма", "криминал"],
+        rating: 8.7,
+        ageRating: "18+",
+        actors: ["Эдвард Нортон", "Брэд Питт", "Хелена Бонем Картер", "Мит Лоуф"],
+        directors: ["Дэвид Финчер"],
+        duration: "139 мин.",
+        gradient: "linear-gradient(135deg, #831843 0%, #1f2937 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/f/fc/Fight_Club_poster.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru/video-243682617_456239031"
+      },
+      {
+        id: 9,
+        title: "Интерстеллар",
+        originalTitle: "Interstellar",
+        year: 2014,
+        category: "films",
+        isNew: false,
+        genres: ["фантастика", "драма", "приключения"],
+        rating: 8.6,
+        ageRating: "16+",
+        actors: ["Мэттью Макконахи", "Энн Хэтэуэй", "Джессика Честейн", "Майкл Кейн"],
+        directors: ["Кристофер Нолан"],
+        duration: "169 мин.",
+        gradient: "linear-gradient(135deg, #0c4a6e 0%, #090d16 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru/video-114653103_456240672"
+      },
+      {
+        id: 10,
+        title: "Черепашки-ниндзя",
+        originalTitle: "Teenage Mutant Ninja Turtles",
+        year: 2014,
+        category: "films",
+        isNew: false,
+        genres: ["фантастика", "боевик", "комедия", "приключения"],
+        rating: 6.1,
+        ageRating: "12+",
+        actors: ["Меган Фокс", "Уилл Арнетт", "Уильям Фихтнер", "Алан Ричсон"],
+        directors: ["Джонатан Либесман"],
+        duration: "101 мин.",
+        gradient: "linear-gradient(135deg, #15803d 0%, #0f172a 100%)",
+        bgImage: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWFL9WshWswUJHqYK_rbL2dIjupmNUt-BV_MrwOdQpRA7q50hasVE20aD5&s=10",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru/video-198329510_456249391"
+      },
+      {
+        id: 11,
+        title: "Черепашки-ниндзя 2",
+        originalTitle: "Teenage Mutant Ninja Turtles: Out of the Shadows",
+        year: 2016,
+        category: "films",
+        isNew: false,
+        genres: ["фантастика", "боевик", "комедия", "приключения"],
+        rating: 6.2,
+        ageRating: "12+",
+        actors: ["Меган Фокс", "Стивен Амелл", "Уилл Арнетт", "Лора Линни"],
+        directors: ["Дэйв Грин"],
+        duration: "112 мин.",
+        gradient: "linear-gradient(135deg, #166534 0%, #1e293b 100%)",
+        bgImage: "https://m.media-amazon.com/images/M/MV5BMjM4NDQ0NTYyMV5BMl5BanBnXkFtZTgwNTIxMjY3ODE@._V1_.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru/video-198329510_456249391"
+      },
+      {
+        id: 12,
+        title: "Матрица",
+        originalTitle: "The Matrix",
+        year: 1999,
+        category: "films",
+        isNew: false,
+        genres: ["фантастика", "боевик"],
+        rating: 8.5,
+        ageRating: "16+",
+        actors: ["Киану Ривз", "Лоренс Фишберн", "Кэрри-Энн Мосс", "Хьюго Уивинг"],
+        directors: ["Лана Вачовски", "Лилли Вачовски"],
+        duration: "136 мин.",
+        gradient: "linear-gradient(135deg, #064e3b 0%, #020617 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/ru/9/9d/Matrix-DVD.jpg?utm_source=ru.wikipedia.org&utm_campaign=index&utm_content=original",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru"
+      },
+      {
+        id: 13,
+        title: "Тёмный рыцарь",
+        originalTitle: "The Dark Knight",
+        year: 2008,
+        category: "films",
+        isNew: false,
+        genres: ["фантастика", "боевик", "триллер", "криминал"],
+        rating: 8.5,
+        ageRating: "16+",
+        actors: ["Кристиан Бэйл", "Хит Леджер", "Аарон Экхарт", "Мэгги Джилленхол"],
+        directors: ["Кристофер Нолан"],
+        duration: "152 мин.",
+        gradient: "linear-gradient(135deg, #1e293b 0%, #090d16 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/1/1c/The_Dark_Knight_%282008_film%29.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru"
+      },
+      {
+        id: 14,
+        title: "1+1",
+        originalTitle: "Intouchables",
+        year: 2011,
+        category: "films",
+        isNew: false,
+        genres: ["драма", "комедия", "биография"],
+        rating: 8.8,
+        ageRating: "18+",
+        actors: ["Франсуа Клюзе", "Омар Си", "Анн Ле Ни", "Одри Флеро"],
+        directors: ["Оливье Накаш", "Эрик Толедано"],
+        duration: "112 мин.",
+        gradient: "linear-gradient(135deg, #92400e 0%, #1c1917 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/9/93/The_Intouchables.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru"
+      },
+      {
+        id: 15,
+        title: "Пираты Карибского моря: Проклятие Чёрной жемчужины",
+        originalTitle: "Pirates of the Caribbean: The Curse of the Black Pearl",
+        year: 2003,
+        category: "films",
+        isNew: false,
+        genres: ["фэнтези", "боевик", "приключения"],
+        rating: 8.4,
+        ageRating: "12+",
+        actors: ["Джонни Депп", "Джеффри Раш", "Орландо Блум", "Кира Найтли"],
+        directors: ["Гор Вербински"],
+        duration: "143 мин.",
+        gradient: "linear-gradient(135deg, #0e7490 0%, #0f172a 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/8/89/Pirates_of_the_Caribbean_-_The_Curse_of_the_Black_Pearl.png",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru"
+      },
+      {
+        id: 16,
+        title: "Форрест Гамп",
+        originalTitle: "Forrest Gump",
+        year: 1994,
+        category: "films",
+        isNew: false,
+        genres: ["драма", "комедия", "мелодрама", "история"],
+        rating: 8.9,
+        ageRating: "16+",
+        actors: ["Том Хэнкс", "Робин Райт", "Гэри Синиз", "Салли Филд"],
+        directors: ["Роберт Земекис"],
+        duration: "142 мин.",
+        gradient: "linear-gradient(135deg, #1d4ed8 0%, #1e293b 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/6/67/Forrest_Gump_poster.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru"
+      },
+      {
+        id: 17,
+        title: "Гладиатор",
+        originalTitle: "Gladiator",
+        year: 2000,
+        category: "films",
+        isNew: false,
+        genres: ["история", "боевик", "драма", "приключения"],
+        rating: 8.6,
+        ageRating: "18+",
+        actors: ["Рассел Кроу", "Хоакин Феникс", "Конни Нильсен", "Оливер Рид"],
+        directors: ["Ридли Скотт"],
+        duration: "155 мин.",
+        gradient: "linear-gradient(135deg, #78350f 0%, #1c1917 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/f/fb/Gladiator_%282000_film_poster%29.png",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru"
+      },
+      {
+        id: 18,
+        title: "Зелёная миля",
+        originalTitle: "The Green Mile",
+        year: 1999,
+        category: "films",
+        isNew: false,
+        genres: ["драма", "фэнтези", "криминал"],
+        rating: 9.1,
+        ageRating: "16+",
+        actors: ["Том Хэнкс", "Дэвид Морс", "Бонни Хант", "Майкл Кларк Дункан"],
+        directors: ["Фрэнк Дарабонт"],
+        duration: "189 мин.",
+        gradient: "linear-gradient(135deg, #14532d 0%, #090d16 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/e/e2/The_Green_Mile_%28movie_poster%29.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru"
+      },
+      {
+        id: 19,
+        title: "Джентльмены",
+        originalTitle: "The Gentlemen",
+        year: 2019,
+        category: "films",
+        isNew: false,
+        genres: ["криминал", "комедия", "боевик"],
+        rating: 8.6,
+        ageRating: "18+",
+        actors: ["Мэттью Макконахи", "Чарли Ханнэм", "Генри Голдинг", "Хью Грант"],
+        directors: ["Гай Ричи"],
+        duration: "113 мин.",
+        gradient: "linear-gradient(135deg, #7f1d1d 0%, #111827 100%)",
+        bgImage: "https://upload.wikimedia.org/wikipedia/en/0/06/The_Gentlemen_poster.jpg",
+        sourceName: "VK-видео",
+        watchUrl: "https://vkvideo.ru"
+      }
+    ];
+    let currentCategory = "all";
+    let searchQuery = "";
+    let currentUser = null;
+    let favorites = [];
+    let authMode = "login";
+
+    const moviesGrid = document.getElementById("moviesGrid");
+    const sectionTitle = document.getElementById("sectionTitle");
+    const heroText = document.getElementById("heroText");
+    const ratingStars = document.getElementById("ratingStars");
+    const searchInput = document.getElementById("searchInput");
+    const menuToggle = document.getElementById("menuToggle");
+    const categoryMenu = document.getElementById("categoryMenu");
+    const userBadge = document.getElementById("userBadge");
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        try {
+          const userDocRef = doc(db, "users", user.uid);
+          const snap = await getDoc(userDocRef);
+          if (snap.exists() && Array.isArray(snap.data().favorites)) {
+            favorites = snap.data().favorites;
+          } else {
+            favorites = [];
+            await setDoc(userDocRef, { email: user.email, favorites: [] });
+          }
+        } catch (err) {
+          console.error("Ошибка загрузки избранного из облака:", err);
+          favorites = [];
+        }
+      } else {
+        favorites = [];
+        if (currentCategory === "favorites") {
+          selectCategory("all", "Рекомендуемые фильмы");
+        }
+      }
+      updateUserUI();
+      renderMovies();
+    });
+
+    function getAuthErrorMessage(code) {
+      switch (code) {
+        case "auth/invalid-email":
+          return "Некорректный формат электронной почты.";
+        case "auth/user-not-found":
+        case "auth/wrong-password":
+        case "auth/invalid-credential":
+          return "Неверный email или пароль. Проверьте данные или зарегистрируйтесь.";
+        case "auth/email-already-in-use":
+          return "Этот email уже зарегистрирован. Переключитесь на вкладку «Вход».";
+        case "auth/weak-password":
+          return "Пароль слишком простой (минимум 6 символов).";
+        case "auth/too-many-requests":
+          return "Слишком много попыток входа. Попробуйте немного позже.";
+        default:
+          return "Ошибка авторизации. Проверьте подключение к интернету и настройки Firebase.";
+      }
+    }
+
+    function updateHomeElementsVisibility() {
+      const isHome = (currentCategory === "all" && !searchQuery);
+      heroText.style.display = isHome ? "block" : "none";
+      ratingStars.style.display = isHome ? "block" : "none";
+    }
+
+    function updateUserUI() {
+      if (currentUser) {
+        userBadge.style.display = "inline";
+        userBadge.textContent = currentUser.email;
+      } else {
+        userBadge.style.display = "none";
+        userBadge.textContent = "";
+      }
+    }
+
+    function getPosterBackground(movie) {
+      return movie.bgImage
+        ? `background: url('${movie.bgImage}') center / cover no-repeat, ${movie.gradient};`
+        : `background: ${movie.gradient};`;
+    }
+
+    function renderMovies() {
+      const filtered = catalogData.filter(item => {
+        const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase());
+        if (!matchesSearch) return false;
+
+        if (currentCategory === "films") return item.category === "films";
+        if (currentCategory === "series") return item.category === "series";
+        if (currentCategory === "new") return item.isNew === true;
+        if (currentCategory === "favorites") return Boolean(currentUser) && favorites.includes(item.id);
+        return searchQuery ? true : item.id <= 6;
+      });
+
+      moviesGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        moviesGrid.innerHTML = `<div class="empty-state">Здесь пусто . . .</div>`;
+        return;
+      }
+
+      filtered.forEach(movie => {
+        const isFav = Boolean(currentUser) && favorites.includes(movie.id);
+        const typeLabel = movie.category === "series" ? "сериал" : "фильм";
+        const card = document.createElement("article");
+        card.className = "movie-card";
+        card.innerHTML = `
+          <div class="poster-wrapper" style="${getPosterBackground(movie)}">
+            ${isFav ? '<div class="fav-badge" title="В избранном">★</div>' : ''}
+            ${movie.bgImage ? '' : `<span class="poster-title-overlay">${movie.title}</span>`}
+          </div>
+          <div class="movie-caption">${movie.title} (${typeLabel}, ${movie.year})</div>
+        `;
+        card.addEventListener("click", () => openMovieModal(movie));
+        moviesGrid.appendChild(card);
+      });
+    }
+
+    function openMovieModal(movie) {
+      const isFav = Boolean(currentUser) && favorites.includes(movie.id);
+      const detailContent = document.getElementById("movieDetailContent");
+
+      detailContent.innerHTML = `
+        <div class="detail-poster-box" style="${getPosterBackground(movie)}">
+          ${movie.bgImage ? '' : movie.title}
+        </div>
+        <div>
+          <h3 class="detail-title">${movie.title}</h3>
+          <div class="detail-orig">${movie.originalTitle} (${movie.year})</div>
+          <div class="detail-meta">
+            <span class="meta-tag rating">★ ${movie.rating}</span>
+            <span class="meta-tag">${movie.ageRating}</span>
+            <span class="meta-tag">${movie.duration}</span>
+          </div>
+          <ul class="detail-list">
+            <li><strong>Жанры:</strong> ${movie.genres.join(", ")}</li>
+            <li><strong>Режиссёры:</strong> ${movie.directors.join(", ")}</li>
+            <li><strong>Актёры:</strong> ${movie.actors.join(", ")}</li>
+            <li><strong>Доступно на:</strong> ${movie.sourceName}</li>
+          </ul>
+          <div class="detail-actions">
+            <a href="${movie.watchUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary">
+              ▶ Перейти к просмотру
+            </a>
+            <button type="button" class="btn-secondary" id="toggleFavBtn">
+              ${isFav ? "✓ В избранном" : "+ В ящик просмотра"}
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("toggleFavBtn").addEventListener("click", async () => {
+        await toggleFavorite(movie.id);
+        if (currentUser) openMovieModal(movie);
+      });
+
+      document.getElementById("movieModal").classList.add("open");
+    }
+    async function toggleFavorite(movieId) {
+      if (!currentUser) {
+        document.getElementById("movieModal").classList.remove("open");
+        openAuthModal("Войдите или зарегистрируйтесь, чтобы сохранять фильмы в облачное «Избранное».");
+        return;
+      }
+
+      if (favorites.includes(movieId)) {
+        favorites = favorites.filter(id => id !== movieId);
+      } else {
+        favorites.push(movieId);
+      }
+
+      renderMovies();
+
+      try {
+        await setDoc(doc(db, "users", currentUser.uid), {
+          email: currentUser.email,
+          favorites: favorites
+        }, { merge: true });
+      } catch (err) {
+        console.error("Не удалось сохранить в облако:", err);
+        alert("Ошибка сохранения в облако. Проверьте правила доступа Firestore.");
+      }
+    }
+
+    function openAuthModal(notice = "") {
+      const authContent = document.getElementById("authContent");
+
+      if (currentUser) {
+        authContent.innerHTML = `
+          <h3 class="detail-title" style="margin-bottom: 12px;">Личный кабинет</h3>
+          <p style="margin-bottom: 12px; color: var(--text-muted);">Аккаунт: <strong style="color:#fff">${currentUser.email}</strong></p>
+          <p style="margin-bottom: 22px; color: var(--text-muted);">В ящике просмотра: <strong style="color: var(--accent-yellow);">${favorites.length}</strong> тайтл(ов) <span style="font-size:12px;">(синхронизировано)</span></p>
+          <div class="detail-actions">
+            <button type="button" class="btn-primary" id="showFavsFromProfile">★ Открыть Избранное</button>
+            <button type="button" class="btn-secondary" id="logoutBtn">Выйти</button>
+          </div>
+        `;
+
+        document.getElementById("showFavsFromProfile").addEventListener("click", () => {
+          document.getElementById("authModal").classList.remove("open");
+          selectCategory("favorites", "Список «Избранное»");
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", async () => {
+          await signOut(auth);
+          document.getElementById("authModal").classList.remove("open");
+        });
+      } else {
+        const isLogin = authMode === "login";
+        authContent.innerHTML = `
+          <h3 class="detail-title" style="margin-bottom: 6px;">${isLogin ? "Вход в аккаунт" : "Регистрация"}</h3>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+            ${notice || "Единый аккаунт CurlyFilms: ваше избранное сохраняется на всех устройствах."}
+          </p>
+
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab ${isLogin ? "active" : ""}" id="tabLogin">Вход</button>
+            <button type="button" class="auth-tab ${!isLogin ? "active" : ""}" id="tabRegister">Регистрация</button>
+          </div>
+
+          <div class="auth-error" id="authErrorBox"></div>
+
+          <form id="emailAuthForm">
+            <div class="form-group">
+              <label for="emailInput">Электронная почта</label>
+              <input type="email" id="emailInput" placeholder="user@example.ru" required>
+            </div>
+            <div class="form-group">
+              <label for="passwordInput">Пароль ${!isLogin ? "(минимум 6 символов)" : ""}</label>
+              <input type="password" id="passwordInput" placeholder="••••••••" minlength="6" required>
+            </div>
+            <button type="submit" id="authSubmitBtn" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 6px;">
+              ${isLogin ? "Войти" : "Создать аккаунт"}
+            </button>
+          </form>
+        `;
+
+        document.getElementById("tabLogin").addEventListener("click", () => {
+          authMode = "login";
+          openAuthModal(notice);
+        });
+
+        document.getElementById("tabRegister").addEventListener("click", () => {
+          authMode = "register";
+          openAuthModal(notice);
+        });
+
+        document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const emailVal = document.getElementById("emailInput").value.trim();
+          const passVal = document.getElementById("passwordInput").value;
+          const submitBtn = document.getElementById("authSubmitBtn");
+          const errorBox = document.getElementById("authErrorBox");
+
+          errorBox.classList.remove("visible");
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Подождите...";
+
+          try {
+            if (authMode === "login") {
+              await signInWithEmailAndPassword(auth, emailVal, passVal);
+            } else {
+              await createUserWithEmailAndPassword(auth, emailVal, passVal);
+            }
+            document.getElementById("authModal").classList.remove("open");
+          } catch (err) {
+            errorBox.textContent = getAuthErrorMessage(err.code);
+            errorBox.classList.add("visible");
+            submitBtn.disabled = false;
+            submitBtn.textContent = authMode === "login" ? "Войти" : "Создать аккаунт";
+          }
+        });
+      }
+
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function selectCategory(cat, titleText) {
+      currentCategory = cat;
+      sectionTitle.textContent = titleText;
+      updateHomeElementsVisibility();
+      document.querySelectorAll("#categoryMenu button").forEach(btn => {
+        btn.classList.toggle("active-cat", btn.dataset.category === cat);
+      });
+      categoryMenu.classList.remove("active");
+      renderMovies();
+    }
+
+    menuToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      categoryMenu.classList.toggle("active");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!categoryMenu.contains(e.target) && e.target !== menuToggle) {
+        categoryMenu.classList.remove("active");
+      }
+    });
+
+    document.querySelectorAll("#categoryMenu button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cat = btn.dataset.category;
+        const titles = {
+          all: "Рекомендуемые фильмы",
+          films: "Каталог: Фильмы",
+          series: "Каталог: Сериалы",
+          new: "Каталог: Новинки",
+          favorites: "Список «Избранное»"
+        };
+        selectCategory(cat, titles[cat]);
+      });
+    });
+
+    document.getElementById("logoHome").addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      selectCategory("all", "Рекомендуемые фильмы");
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      sectionTitle.textContent = searchQuery ? `Результаты поиска: «${searchQuery}»` : "Рекомендуемые фильмы";
+      updateHomeElementsVisibility();
+      renderMovies();
+    });
+
+    document.getElementById("profileBtn").addEventListener("click", () => openAuthModal());
+    document.getElementById("closeMovieModal").addEventListener("click", () => {
+      document.getElementById("movieModal").classList.remove("open");
+    });
+    document.getElementById("closeAuthModal").addEventListener("click", () => {
+      document.getElementById("authModal").classList.remove("open");
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target.classList.contains("modal-overlay")) {
+        e.target.classList.remove("open");
+      }
+    });
+
+    document.getElementById("tgBotBtn").addEventListener("click", () => {
+      alert("Переход в Telegram-бот CurlyFilms (@CurlyFilmsBot)");
+    });
+    document.getElementById("vkDevBtn").addEventListener("click", () => {
+      alert("Переход на страницу разработчика ВКонтакте (ООО «КёрлиФилмс»)");
+    });
+
+    updateUserUI();
+    updateHomeElementsVisibility();
+    renderMovies();
+  </script>
+</body>
+</html>
